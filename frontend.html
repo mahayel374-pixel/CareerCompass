@@ -1,0 +1,1369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>CareerCompass — Learn & Grow</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap');
+:root{
+  --bg:#060b14;--panel:#0d1526;--panel2:#111e33;--panel3:#162040;
+  --text:#e8edf5;--muted:#5a7394;--border:rgba(255,255,255,0.07);
+  --shadow:0 20px 50px rgba(0,0,0,0.4);
+  --web:#3b82f6;--ai:#a855f7;--ds:#06b6d4;
+  --success:#22c55e;--warn:#f59e0b;--danger:#ef4444;
+  --radius:18px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{font-family:'Space Grotesk',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
+input,textarea,select,button{font-family:inherit;}
+::-webkit-scrollbar{width:5px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:var(--panel3);border-radius:4px;}
+
+/* ── PAGES ── */
+.page{display:none;min-height:100vh;}
+.page.active{display:flex;flex-direction:column;}
+
+/* ── AUTH ── */
+#authPage{align-items:center;justify-content:center;
+  background:radial-gradient(ellipse at 20% 40%,rgba(59,130,246,.18) 0%,transparent 55%),
+             radial-gradient(ellipse at 80% 60%,rgba(168,85,247,.14) 0%,transparent 50%),var(--bg);}
+.auth-box{width:100%;max-width:440px;padding:24px;animation:fadeUp .5s ease;}
+.auth-logo{text-align:center;margin-bottom:28px;}
+.auth-logo .logo-icon{width:64px;height:64px;border-radius:20px;
+  background:linear-gradient(135deg,var(--web),var(--ai));
+  display:inline-grid;place-items:center;font-size:28px;
+  box-shadow:0 16px 36px rgba(59,130,246,.3);margin-bottom:12px;}
+.auth-logo h1{font-size:28px;font-weight:800;}
+.auth-logo p{color:var(--muted);font-size:14px;margin-top:4px;}
+.auth-card{background:var(--panel);border:1px solid var(--border);border-radius:24px;padding:28px;}
+.auth-tabs{display:flex;gap:4px;margin-bottom:24px;background:var(--panel2);border-radius:12px;padding:4px;}
+.auth-tab{flex:1;padding:10px;border:none;background:transparent;color:var(--muted);
+  border-radius:10px;cursor:pointer;font-weight:700;font-size:14px;transition:.2s;}
+.auth-tab.active{background:var(--panel3);color:var(--text);}
+.form-group{margin-bottom:16px;}
+.form-group label{display:block;font-size:13px;font-weight:700;color:var(--muted);margin-bottom:8px;}
+.form-group input{width:100%;background:var(--panel2);border:1px solid var(--border);
+  color:var(--text);border-radius:12px;padding:13px 15px;outline:none;font-size:14px;transition:.2s;}
+.form-group input:focus{border-color:var(--web);box-shadow:0 0 0 3px rgba(59,130,246,.12);}
+.btn-auth{width:100%;padding:14px;border:none;border-radius:14px;font-weight:800;font-size:15px;
+  cursor:pointer;background:linear-gradient(135deg,var(--web),#2563eb);color:#fff;
+  box-shadow:0 12px 28px rgba(59,130,246,.3);transition:.2s;margin-top:4px;}
+.btn-auth:hover{transform:translateY(-2px);}
+.auth-err{color:var(--danger);font-size:13px;margin-top:10px;text-align:center;display:none;}
+
+/* ── APP LAYOUT ── */
+#appPage{flex-direction:row;}
+.sidebar{width:220px;min-height:100vh;background:var(--panel);border-right:1px solid var(--border);
+  display:flex;flex-direction:column;padding:20px 12px;position:fixed;top:0;left:0;z-index:900;}
+.sidebar-logo{display:flex;align-items:center;gap:10px;padding:0 8px;margin-bottom:28px;}
+.sidebar-logo .s-icon{width:38px;height:38px;border-radius:12px;
+  background:linear-gradient(135deg,var(--web),var(--ai));display:grid;place-items:center;font-size:18px;}
+.sidebar-logo span{font-weight:800;font-size:16px;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:13px;
+  cursor:pointer;transition:.2s;color:var(--muted);font-weight:600;font-size:14px;
+  border:none;background:transparent;width:100%;text-align:left;}
+.nav-item:hover{background:var(--panel2);color:var(--text);}
+.nav-item.active{background:rgba(59,130,246,.15);color:var(--web);}
+.nav-item .ni{font-size:18px;width:22px;text-align:center;}
+.sidebar-bottom{margin-top:auto;}
+.user-pill{display:flex;align-items:center;gap:10px;padding:10px 12px;
+  border-radius:13px;background:var(--panel2);border:1px solid var(--border);margin-bottom:8px;}
+.user-avatar{width:34px;height:34px;border-radius:10px;
+  background:linear-gradient(135deg,var(--web),var(--ai));display:grid;place-items:center;font-size:15px;}
+.user-info{flex:1;min-width:0;}
+.user-info .uname{font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.user-info .uemail{font-size:11px;color:var(--muted);}
+.logout-btn{width:100%;padding:10px;border:1px solid var(--border);background:transparent;
+  color:var(--muted);border-radius:12px;cursor:pointer;font-weight:700;font-size:13px;transition:.2s;}
+.logout-btn:hover{background:rgba(239,68,68,.1);color:var(--danger);border-color:rgba(239,68,68,.3);}
+
+.main-content{margin-left:220px;flex:1;padding:28px;min-height:100vh;}
+.view{display:none;}
+.view.active{display:block;animation:fadeUp .35s ease;}
+
+/* ── DASHBOARD ── */
+.dash-hero{display:grid;grid-template-columns:1.3fr 0.7fr;gap:18px;margin-bottom:20px;}
+.dash-welcome{background:linear-gradient(135deg,rgba(59,130,246,.18),rgba(168,85,247,.12));
+  border:1px solid rgba(59,130,246,.25);border-radius:24px;padding:26px;position:relative;overflow:hidden;}
+.dash-welcome::after{content:"🚀";position:absolute;right:-10px;bottom:-10px;font-size:80px;opacity:.12;}
+.dash-welcome .greeting{font-size:13px;color:var(--muted);font-weight:700;margin-bottom:6px;}
+.dash-welcome h2{font-size:26px;font-weight:800;margin-bottom:8px;}
+.dash-welcome .quote{font-size:13px;color:var(--muted);line-height:1.7;font-style:italic;}
+.streak-card{background:linear-gradient(135deg,rgba(245,158,11,.15),rgba(239,68,68,.1));
+  border:1px solid rgba(245,158,11,.3);border-radius:24px;padding:22px;text-align:center;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;}
+.streak-fire{font-size:48px;animation:pulse 2s infinite;}
+.streak-num{font-size:40px;font-weight:900;color:var(--warn);}
+.streak-label{font-size:13px;color:var(--muted);font-weight:700;}
+@keyframes pulse{0%,100%{transform:scale(1);}50%{transform:scale(1.08);}}
+
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px;}
+.stat-card{background:var(--panel);border:1px solid var(--border);border-radius:18px;padding:18px;text-align:center;}
+.stat-card .sv{font-size:28px;font-weight:900;margin-bottom:4px;}
+.stat-card .sl{font-size:12px;color:var(--muted);font-weight:700;}
+
+.continue-card{background:var(--panel);border:1px solid var(--border);border-radius:20px;
+  padding:18px;margin-bottom:20px;display:flex;align-items:center;gap:16px;}
+.continue-icon{font-size:28px;}
+.continue-info{flex:1;}
+.continue-info .ci-label{font-size:12px;color:var(--muted);font-weight:700;margin-bottom:4px;}
+.continue-info .ci-topic{font-size:15px;font-weight:700;}
+.btn-continue{padding:10px 18px;border:none;border-radius:12px;
+  background:linear-gradient(135deg,var(--web),#2563eb);color:#fff;
+  font-weight:700;cursor:pointer;font-size:13px;white-space:nowrap;transition:.2s;}
+.btn-continue:hover{transform:translateY(-1px);}
+
+.roadmap-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+.rm-card{background:var(--panel);border:1px solid var(--border);border-radius:20px;padding:20px;cursor:pointer;transition:.2s;}
+.rm-card:hover{transform:translateY(-3px);box-shadow:var(--shadow);}
+.rm-card-top{display:flex;align-items:center;gap:12px;margin-bottom:14px;}
+.rm-card-icon{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:22px;}
+.rm-card-top h3{font-size:15px;font-weight:800;}
+.rm-card-top p{font-size:12px;color:var(--muted);margin-top:2px;}
+.rm-pbar-wrap{background:rgba(255,255,255,.06);border-radius:999px;height:8px;margin-bottom:8px;overflow:hidden;}
+.rm-pbar{height:100%;border-radius:999px;transition:width .4s ease;}
+.rm-pct{font-size:12px;color:var(--muted);font-weight:700;}
+
+/* ── ROADMAP VIEW ── */
+.rm-tabs{display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;}
+.rm-tab-btn{padding:10px 16px;border:1px solid var(--border);background:rgba(255,255,255,.04);
+  color:var(--muted);border-radius:999px;cursor:pointer;font-weight:700;font-size:13px;transition:.2s;}
+.rm-tab-btn.active-web{background:rgba(59,130,246,.15);border-color:rgba(59,130,246,.4);color:#bfdbfe;}
+.rm-tab-btn.active-ai{background:rgba(168,85,247,.15);border-color:rgba(168,85,247,.4);color:#ddd6fe;}
+.rm-tab-btn.active-ds{background:rgba(6,182,212,.15);border-color:rgba(6,182,212,.4);color:#a5f3fc;}
+
+.rm-section{display:none;}
+.rm-section.active{display:block;}
+
+.rm-header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;margin-bottom:18px;}
+.rm-title{display:flex;align-items:center;gap:14px;}
+.rm-big-icon{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font-size:24px;}
+.rm-title h2{font-size:22px;font-weight:800;margin-bottom:2px;}
+.rm-title p{font-size:13px;color:var(--muted);}
+.rm-prog-mini{min-width:220px;background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:14px;}
+.rm-prog-top{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);font-weight:700;margin-bottom:8px;}
+.rm-prog-bar{height:8px;border-radius:999px;background:rgba(255,255,255,.06);overflow:hidden;}
+.rm-prog-fill{height:100%;border-radius:999px;transition:width .4s;}
+
+.module-list{display:grid;gap:13px;}
+.module-card{background:var(--panel);border:1px solid var(--border);border-radius:20px;overflow:hidden;}
+.module-head{display:flex;align-items:center;gap:14px;padding:18px;cursor:pointer;transition:.15s;}
+.module-head:hover{background:rgba(255,255,255,.03);}
+.module-num{width:44px;height:44px;min-width:44px;border-radius:14px;display:grid;place-items:center;
+  font-weight:900;font-size:14px;color:#fff;}
+.module-info{flex:1;}
+.module-info h3{font-size:15px;font-weight:800;margin-bottom:3px;}
+.module-info p{font-size:12px;color:var(--muted);}
+.module-pills{display:flex;gap:8px;align-items:center;}
+.pill{padding:5px 10px;border-radius:999px;font-size:11px;font-weight:800;
+  background:rgba(255,255,255,.05);border:1px solid var(--border);color:var(--muted);}
+.module-arrow{font-size:16px;color:var(--muted);transition:.25s;}
+.module-card.open .module-arrow{transform:rotate(180deg);}
+.module-body{display:none;padding:0 18px 18px;border-top:1px solid var(--border);}
+.module-card.open .module-body{display:block;}
+.topic-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:16px;}
+.topic-item{display:flex;align-items:center;gap:10px;padding:12px 14px;
+  border-radius:14px;background:rgba(255,255,255,.03);border:1px solid var(--border);
+  cursor:pointer;transition:.2s;}
+.topic-item:hover{background:rgba(255,255,255,.07);transform:translateY(-1px);}
+.topic-item.done{border-color:rgba(34,197,94,.3);background:rgba(34,197,94,.07);}
+.topic-check{width:20px;height:20px;border-radius:6px;border:2px solid var(--muted);
+  flex-shrink:0;display:grid;place-items:center;font-size:12px;transition:.2s;}
+.topic-item.done .topic-check{background:var(--success);border-color:var(--success);color:#fff;}
+.topic-label{font-size:13px;font-weight:600;line-height:1.5;flex:1;}
+.topic-item.done .topic-label{text-decoration:line-through;color:var(--muted);}
+
+/* ── STUDY MODAL ── */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:2000;
+  display:none;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(6px);}
+.modal-overlay.open{display:flex;}
+.study-modal{background:var(--panel);border:1px solid var(--border);border-radius:26px;
+  width:100%;max-width:680px;max-height:90vh;overflow-y:auto;position:relative;animation:fadeUp .3s ease;}
+.study-header{padding:24px 24px 0;position:sticky;top:0;background:var(--panel);z-index:1;
+  border-radius:26px 26px 0 0;}
+.study-breadcrumb{font-size:12px;color:var(--muted);font-weight:700;margin-bottom:8px;}
+.study-title{font-size:22px;font-weight:900;margin-bottom:4px;}
+.study-close{position:absolute;top:20px;right:20px;width:34px;height:34px;
+  border-radius:10px;background:var(--panel2);border:1px solid var(--border);
+  cursor:pointer;font-size:16px;display:grid;place-items:center;transition:.2s;}
+.study-close:hover{background:var(--panel3);}
+.study-body{padding:20px 24px;}
+.study-explanation{background:var(--panel2);border:1px solid var(--border);border-radius:16px;
+  padding:18px;margin-bottom:18px;line-height:1.85;font-size:14px;color:#c8d8ea;}
+.study-explanation h4{color:var(--text);font-size:15px;margin-bottom:10px;}
+.study-explanation code{font-family:'JetBrains Mono',monospace;background:rgba(255,255,255,.07);
+  padding:2px 6px;border-radius:5px;font-size:13px;color:#93c5fd;}
+
+.quiz-section{margin-bottom:18px;}
+.quiz-title{font-size:14px;font-weight:800;margin-bottom:14px;color:var(--warn);}
+.quiz-q{margin-bottom:16px;}
+.quiz-q p{font-size:14px;font-weight:600;margin-bottom:10px;}
+.quiz-opts{display:grid;gap:8px;}
+.quiz-opt{padding:11px 14px;border:1px solid var(--border);border-radius:12px;
+  cursor:pointer;font-size:13px;font-weight:600;transition:.2s;background:var(--panel2);}
+.quiz-opt:hover{background:var(--panel3);}
+.quiz-opt.correct{background:rgba(34,197,94,.15);border-color:rgba(34,197,94,.4);color:#86efac;}
+.quiz-opt.wrong{background:rgba(239,68,68,.12);border-color:rgba(239,68,68,.35);color:#fca5a5;}
+.quiz-result{font-size:13px;font-weight:700;margin-top:10px;padding:8px 12px;border-radius:10px;}
+.quiz-result.pass{background:rgba(34,197,94,.12);color:#86efac;}
+.quiz-result.fail{background:rgba(239,68,68,.1);color:#fca5a5;}
+
+.study-footer{display:flex;gap:10px;padding:0 24px 24px;flex-wrap:wrap;}
+.btn-mark{flex:1;padding:14px;border:none;border-radius:14px;font-weight:800;font-size:14px;
+  cursor:pointer;background:linear-gradient(135deg,var(--success),#16a34a);color:#fff;transition:.2s;}
+.btn-mark:hover{transform:translateY(-1px);}
+.btn-mark:disabled{opacity:.4;cursor:not-allowed;transform:none;}
+.btn-next{padding:14px 18px;border:1px solid var(--border);border-radius:14px;
+  background:var(--panel2);color:var(--text);font-weight:800;font-size:14px;cursor:pointer;transition:.2s;}
+.btn-next:hover{background:var(--panel3);}
+
+.badge-anim{text-align:center;padding:20px;display:none;}
+.badge-anim.show{display:block;animation:badgePop .5s ease;}
+.badge-emoji{font-size:56px;margin-bottom:10px;}
+.badge-text{font-size:16px;font-weight:800;color:var(--success);}
+@keyframes badgePop{0%{transform:scale(.5);opacity:0;}70%{transform:scale(1.15);}100%{transform:scale(1);opacity:1;}}
+
+/* ── PROGRESS VIEW ── */
+.prog-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px;}
+.prog-rm-card{background:var(--panel);border:1px solid var(--border);border-radius:20px;padding:20px;}
+.prog-rm-card h3{font-size:15px;font-weight:800;margin-bottom:12px;display:flex;align-items:center;gap:8px;}
+.prog-big-bar{height:12px;border-radius:999px;background:rgba(255,255,255,.06);overflow:hidden;margin-bottom:8px;}
+.prog-big-fill{height:100%;border-radius:999px;transition:width .4s;}
+.prog-nums{font-size:13px;color:var(--muted);font-weight:700;}
+
+.heatmap-wrap{background:var(--panel);border:1px solid var(--border);border-radius:20px;padding:20px;margin-bottom:20px;}
+.heatmap-wrap h3{font-size:15px;font-weight:800;margin-bottom:16px;}
+.heatmap{display:flex;gap:3px;flex-wrap:wrap;}
+.hm-day{width:14px;height:14px;border-radius:3px;background:rgba(255,255,255,.05);}
+.hm-day.has-study{background:var(--web);opacity:.7;}
+.hm-day.today{outline:2px solid var(--warn);opacity:1;}
+
+.completed-list{background:var(--panel);border:1px solid var(--border);border-radius:20px;padding:20px;}
+.completed-list h3{font-size:15px;font-weight:800;margin-bottom:14px;}
+.completed-items{display:grid;gap:8px;max-height:280px;overflow-y:auto;}
+.comp-item{display:flex;align-items:center;gap:10px;padding:10px 12px;
+  border-radius:12px;background:rgba(34,197,94,.07);border:1px solid rgba(34,197,94,.2);}
+.comp-item .ci-check{color:var(--success);font-size:16px;}
+.comp-item .ci-text{font-size:13px;font-weight:600;}
+.comp-item .ci-rm{font-size:11px;color:var(--muted);margin-top:2px;}
+
+.time-stat{background:var(--panel);border:1px solid var(--border);border-radius:20px;padding:18px;margin-bottom:14px;
+  display:flex;align-items:center;gap:14px;}
+.time-icon{font-size:28px;}
+.time-val{font-size:24px;font-weight:900;}
+.time-lbl{font-size:12px;color:var(--muted);font-weight:700;}
+
+/* ── COMMUNITY VIEW ── */
+.community-layout{display:grid;grid-template-columns:1fr 300px;gap:18px;}
+.post-form{background:var(--panel);border:1px solid var(--border);border-radius:20px;padding:18px;margin-bottom:16px;}
+.post-form textarea{width:100%;background:var(--panel2);border:1px solid var(--border);
+  color:var(--text);border-radius:12px;padding:13px;outline:none;resize:none;
+  font-size:14px;font-family:inherit;transition:.2s;height:80px;}
+.post-form textarea:focus{border-color:var(--web);}
+.post-form-footer{display:flex;justify-content:flex-end;margin-top:10px;}
+.btn-post{padding:10px 18px;border:none;border-radius:12px;
+  background:linear-gradient(135deg,var(--web),#2563eb);color:#fff;font-weight:800;cursor:pointer;font-size:13px;}
+.post-feed{display:grid;gap:12px;}
+.post-card{background:var(--panel);border:1px solid var(--border);border-radius:18px;padding:16px;}
+.post-top{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+.post-avatar{width:36px;height:36px;border-radius:11px;
+  background:linear-gradient(135deg,var(--web),var(--ai));display:grid;place-items:center;font-size:15px;}
+.post-author{font-size:14px;font-weight:700;}
+.post-time{font-size:11px;color:var(--muted);margin-top:2px;}
+.post-text{font-size:14px;line-height:1.7;color:#c8d8ea;margin-bottom:12px;}
+.post-like{display:flex;align-items:center;gap:6px;padding:6px 12px;
+  border:1px solid var(--border);background:transparent;border-radius:999px;
+  cursor:pointer;font-size:13px;font-weight:700;color:var(--muted);transition:.2s;}
+.post-like:hover,.post-like.liked{background:rgba(239,68,68,.12);border-color:rgba(239,68,68,.3);color:#fca5a5;}
+.leaderboard{background:var(--panel);border:1px solid var(--border);border-radius:20px;padding:18px;}
+.leaderboard h3{font-size:15px;font-weight:800;margin-bottom:14px;}
+.lb-item{display:flex;align-items:center;gap:12px;padding:10px;border-radius:12px;
+  background:rgba(255,255,255,.03);margin-bottom:8px;}
+.lb-rank{width:26px;height:26px;border-radius:8px;background:var(--panel2);
+  display:grid;place-items:center;font-size:12px;font-weight:900;}
+.lb-name{flex:1;font-size:13px;font-weight:700;}
+.lb-score{font-size:13px;font-weight:800;color:var(--web);}
+
+/* ── PROFILE VIEW ── */
+.profile-hero{background:linear-gradient(135deg,rgba(59,130,246,.15),rgba(168,85,247,.1));
+  border:1px solid rgba(59,130,246,.2);border-radius:24px;padding:24px;margin-bottom:18px;
+  display:flex;align-items:center;gap:20px;}
+.profile-avatar{width:72px;height:72px;border-radius:20px;
+  background:linear-gradient(135deg,var(--web),var(--ai));display:grid;place-items:center;font-size:32px;}
+.profile-name{font-size:24px;font-weight:900;}
+.profile-email{font-size:13px;color:var(--muted);margin-top:3px;}
+.profile-joined{font-size:12px;color:var(--muted);margin-top:6px;}
+.profile-edit{padding:8px 14px;border:1px solid var(--border);background:rgba(255,255,255,.05);
+  color:var(--text);border-radius:10px;cursor:pointer;font-weight:700;font-size:13px;margin-top:10px;transition:.2s;}
+.profile-edit:hover{background:var(--panel2);}
+
+.badges-wrap{background:var(--panel);border:1px solid var(--border);border-radius:20px;padding:18px;margin-bottom:14px;}
+.badges-wrap h3{font-size:15px;font-weight:800;margin-bottom:14px;}
+.badges-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;}
+.badge-item{background:var(--panel2);border:1px solid var(--border);border-radius:16px;
+  padding:14px;text-align:center;transition:.2s;}
+.badge-item.earned{border-color:rgba(245,158,11,.4);background:rgba(245,158,11,.08);}
+.badge-item .bi-emoji{font-size:26px;margin-bottom:6px;}
+.badge-item .bi-name{font-size:11px;font-weight:800;color:var(--muted);}
+.badge-item.earned .bi-name{color:var(--warn);}
+.badge-item .bi-lock{font-size:18px;opacity:.3;margin-bottom:6px;}
+
+.profile-reset-btn{width:100%;padding:12px;border:1px solid rgba(239,68,68,.3);
+  background:rgba(239,68,68,.07);color:var(--danger);border-radius:14px;
+  cursor:pointer;font-weight:800;font-size:14px;transition:.2s;margin-top:14px;}
+.profile-reset-btn:hover{background:rgba(239,68,68,.15);}
+
+/* ── SHARED ── */
+.view-title{font-size:22px;font-weight:900;margin-bottom:18px;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+
+/* ── MOBILE ── */
+.mob-nav{display:none;position:fixed;bottom:0;left:0;right:0;z-index:900;
+  background:var(--panel);border-top:1px solid var(--border);
+  padding:8px 12px 12px;}
+.mob-nav-inner{display:flex;justify-content:space-around;}
+.mob-nav-btn{display:flex;flex-direction:column;align-items:center;gap:3px;
+  background:transparent;border:none;color:var(--muted);cursor:pointer;padding:6px 10px;
+  border-radius:12px;transition:.2s;font-size:11px;font-weight:700;}
+.mob-nav-btn.active{color:var(--web);}
+.mob-nav-btn .mn-icon{font-size:20px;}
+
+@media(max-width:900px){
+  .sidebar{display:none;}
+  .main-content{margin-left:0;padding:16px 14px 80px;}
+  .mob-nav{display:block;}
+  .dash-hero{grid-template-columns:1fr;}
+  .stats-row{grid-template-columns:repeat(2,1fr);}
+  .roadmap-cards{grid-template-columns:1fr;}
+  .prog-grid{grid-template-columns:1fr;}
+  .community-layout{grid-template-columns:1fr;}
+  .topic-grid{grid-template-columns:1fr;}
+  .badges-grid{grid-template-columns:repeat(2,1fr);}
+}
+@media(max-width:600px){
+  .auth-box{padding:16px;}
+  .stats-row{grid-template-columns:1fr 1fr;}
+  .dash-hero{gap:12px;}
+}
+</style>
+</head>
+<body>
+
+<!-- ══ AUTH PAGE ══ -->
+<div id="authPage" class="page active">
+  <div class="auth-box">
+    <div class="auth-logo">
+      <div class="logo-icon">🧭</div>
+      <h1>CareerCompass</h1>
+      <p>Your structured learning platform</p>
+    </div>
+    <div class="auth-card">
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="loginTabBtn" onclick="switchAuthTab('login')">Login</button>
+        <button class="auth-tab" id="signupTabBtn" onclick="switchAuthTab('signup')">Sign Up</button>
+      </div>
+
+      <div id="loginForm">
+        <div class="form-group"><label>Email</label><input type="email" id="loginEmail" placeholder="you@example.com"/></div>
+        <div class="form-group"><label>Password</label><input type="password" id="loginPass" placeholder="••••••••"/></div>
+        <button class="btn-auth" onclick="doLogin()">Login →</button>
+        <div class="auth-err" id="loginErr">Invalid email or password.</div>
+      </div>
+
+      <div id="signupForm" style="display:none;">
+        <div class="form-group"><label>Full Name</label><input type="text" id="signupName" placeholder="Your name"/></div>
+        <div class="form-group"><label>Email</label><input type="email" id="signupEmail" placeholder="you@example.com"/></div>
+        <div class="form-group"><label>Password</label><input type="password" id="signupPass" placeholder="Min 6 characters"/></div>
+        <button class="btn-auth" onclick="doSignup()">Create Account →</button>
+        <div class="auth-err" id="signupErr">Please fill all fields correctly.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ APP PAGE ══ -->
+<div id="appPage" class="page">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="s-icon">🧭</div>
+      <span>CareerCompass</span>
+    </div>
+    <button class="nav-item active" data-view="dashboard"><span class="ni">🏠</span> Dashboard</button>
+    <button class="nav-item" data-view="roadmap"><span class="ni">📚</span> Roadmaps</button>
+    <button class="nav-item" data-view="progress"><span class="ni">📈</span> Progress</button>
+    <button class="nav-item" data-view="community"><span class="ni">👥</span> Community</button>
+    <button class="nav-item" data-view="profile"><span class="ni">👤</span> Profile</button>
+    <div class="sidebar-bottom">
+      <div class="user-pill">
+        <div class="user-avatar">👤</div>
+        <div class="user-info">
+          <div class="uname" id="sidebarName">—</div>
+          <div class="uemail" id="sidebarEmail">—</div>
+        </div>
+      </div>
+      <button class="logout-btn" onclick="doLogout()">⬅ Logout</button>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="main-content">
+
+    <!-- DASHBOARD -->
+    <div id="view-dashboard" class="view active">
+      <div class="dash-hero">
+        <div class="dash-welcome">
+          <div class="greeting" id="dashGreeting">Good morning</div>
+          <h2 id="dashName">Welcome back!</h2>
+          <div class="quote" id="dashQuote"></div>
+        </div>
+        <div class="streak-card">
+          <div class="streak-fire">🔥</div>
+          <div class="streak-num" id="streakNum">0</div>
+          <div class="streak-label">Day Streak</div>
+        </div>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-card"><div class="sv" id="dTotalTopics">0</div><div class="sl">Total Topics</div></div>
+        <div class="stat-card"><div class="sv" id="dDoneTopics">0</div><div class="sl">Completed</div></div>
+        <div class="stat-card"><div class="sv" id="dPercent">0%</div><div class="sl">Progress</div></div>
+        <div class="stat-card"><div class="sv" id="dTime">0m</div><div class="sl">Time Studied</div></div>
+      </div>
+
+      <div class="continue-card" id="continueCard" style="display:none;">
+        <div class="continue-icon">▶️</div>
+        <div class="continue-info">
+          <div class="ci-label">CONTINUE WHERE YOU LEFT OFF</div>
+          <div class="ci-topic" id="continueTopicName">—</div>
+        </div>
+        <button class="btn-continue" onclick="continueLearning()">Continue →</button>
+      </div>
+
+      <div style="margin-bottom:12px;font-size:13px;font-weight:700;color:var(--muted);">YOUR ROADMAPS</div>
+      <div class="roadmap-cards">
+        <div class="rm-card" onclick="goToRoadmap('web')">
+          <div class="rm-card-top">
+            <div class="rm-card-icon" style="background:rgba(59,130,246,.15);">🌐</div>
+            <div><h3>Web Development</h3><p>HTML → CSS → JS → React</p></div>
+          </div>
+          <div class="rm-pbar-wrap"><div class="rm-pbar" id="dashWebBar" style="background:var(--web);width:0%;"></div></div>
+          <div class="rm-pct" id="dashWebPct">0% • 0/0 topics</div>
+        </div>
+        <div class="rm-card" onclick="goToRoadmap('ai')">
+          <div class="rm-card-top">
+            <div class="rm-card-icon" style="background:rgba(168,85,247,.15);">🤖</div>
+            <div><h3>AI / ML</h3><p>Python → Math → ML → DL → NLP</p></div>
+          </div>
+          <div class="rm-pbar-wrap"><div class="rm-pbar" id="dashAiBar" style="background:var(--ai);width:0%;"></div></div>
+          <div class="rm-pct" id="dashAiPct">0% • 0/0 topics</div>
+        </div>
+        <div class="rm-card" onclick="goToRoadmap('ds')">
+          <div class="rm-card-top">
+            <div class="rm-card-icon" style="background:rgba(6,182,212,.15);">📊</div>
+            <div><h3>Data Science</h3><p>Python → Stats → Pandas → SQL → ML</p></div>
+          </div>
+          <div class="rm-pbar-wrap"><div class="rm-pbar" id="dashDsBar" style="background:var(--ds);width:0%;"></div></div>
+          <div class="rm-pct" id="dashDsPct">0% • 0/0 topics</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ROADMAP VIEW -->
+    <div id="view-roadmap" class="view">
+      <div class="rm-tabs">
+        <button class="rm-tab-btn active-web" onclick="switchRmTab('web')">🌐 Web Development</button>
+        <button class="rm-tab-btn" onclick="switchRmTab('ai')">🤖 AI / ML</button>
+        <button class="rm-tab-btn" onclick="switchRmTab('ds')">📊 Data Science</button>
+      </div>
+      <div id="rmWeb" class="rm-section active"></div>
+      <div id="rmAi" class="rm-section"></div>
+      <div id="rmDs" class="rm-section"></div>
+    </div>
+
+    <!-- PROGRESS VIEW -->
+    <div id="view-progress" class="view">
+      <div class="view-title">📈 Your Progress</div>
+      <div class="time-stat">
+        <div class="time-icon">⏱️</div>
+        <div><div class="time-val" id="progTime">0 min</div><div class="time-lbl">Total Study Time</div></div>
+      </div>
+      <div class="prog-grid">
+        <div class="prog-rm-card">
+          <h3>🌐 Web Development</h3>
+          <div class="prog-big-bar"><div class="prog-big-fill" id="pWebFill" style="background:var(--web);width:0%;"></div></div>
+          <div class="prog-nums" id="pWebNums">0 / 0 topics</div>
+        </div>
+        <div class="prog-rm-card">
+          <h3>🤖 AI / ML</h3>
+          <div class="prog-big-bar"><div class="prog-big-fill" id="pAiFill" style="background:var(--ai);width:0%;"></div></div>
+          <div class="prog-nums" id="pAiNums">0 / 0 topics</div>
+        </div>
+        <div class="prog-rm-card">
+          <h3>📊 Data Science</h3>
+          <div class="prog-big-bar"><div class="prog-big-fill" id="pDsFill" style="background:var(--ds);width:0%;"></div></div>
+          <div class="prog-nums" id="pDsNums">0 / 0 topics</div>
+        </div>
+      </div>
+      <div class="heatmap-wrap">
+        <h3>📅 Study Activity (Last 90 days)</h3>
+        <div class="heatmap" id="heatmap"></div>
+      </div>
+      <div class="completed-list">
+        <h3>✅ Completed Topics</h3>
+        <div class="completed-items" id="completedItems"></div>
+      </div>
+    </div>
+
+    <!-- COMMUNITY VIEW -->
+    <div id="view-community" class="view">
+      <div class="view-title">👥 Community</div>
+      <div class="community-layout">
+        <div>
+          <div class="post-form">
+            <textarea id="postText" placeholder="Share your study update, ask a question, or motivate others..."></textarea>
+            <div class="post-form-footer">
+              <button class="btn-post" onclick="submitPost()">Post Update</button>
+            </div>
+          </div>
+          <div class="post-feed" id="postFeed"></div>
+        </div>
+        <div>
+          <div class="leaderboard">
+            <h3>🏆 Leaderboard</h3>
+            <div id="leaderboard"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PROFILE VIEW -->
+    <div id="view-profile" class="view">
+      <div class="view-title">👤 Profile</div>
+      <div class="profile-hero">
+        <div class="profile-avatar">👤</div>
+        <div>
+          <div class="profile-name" id="profName">—</div>
+          <div class="profile-email" id="profEmail">—</div>
+          <div class="profile-joined" id="profJoined">—</div>
+          <button class="profile-edit" onclick="editName()">✏️ Edit Name</button>
+        </div>
+      </div>
+
+      <div class="badges-wrap">
+        <h3>🏅 Badges</h3>
+        <div class="badges-grid" id="badgesGrid"></div>
+      </div>
+
+      <button class="profile-reset-btn" onclick="resetAll()">🗑️ Reset All Progress</button>
+    </div>
+
+  </main>
+
+  <!-- Mobile Nav -->
+  <nav class="mob-nav">
+    <div class="mob-nav-inner">
+      <button class="mob-nav-btn active" data-view="dashboard"><span class="mn-icon">🏠</span>Home</button>
+      <button class="mob-nav-btn" data-view="roadmap"><span class="mn-icon">📚</span>Learn</button>
+      <button class="mob-nav-btn" data-view="progress"><span class="mn-icon">📈</span>Progress</button>
+      <button class="mob-nav-btn" data-view="community"><span class="mn-icon">👥</span>Community</button>
+      <button class="mob-nav-btn" data-view="profile"><span class="mn-icon">👤</span>Profile</button>
+    </div>
+  </nav>
+</div>
+
+<!-- ══ STUDY MODAL ══ -->
+<div class="modal-overlay" id="studyModal">
+  <div class="study-modal">
+    <div class="study-header">
+      <div class="study-breadcrumb" id="studyBreadcrumb"></div>
+      <div class="study-title" id="studyTopicTitle"></div>
+      <button class="study-close" onclick="closeStudy()">✕</button>
+    </div>
+    <div class="study-body">
+      <div class="badge-anim" id="badgeAnim">
+        <div class="badge-emoji">🎉</div>
+        <div class="badge-text">Topic Completed!</div>
+      </div>
+      <div id="studyContent">
+        <div class="study-explanation" id="studyExplanation"></div>
+        <div class="quiz-section" id="quizSection"></div>
+      </div>
+    </div>
+    <div class="study-footer">
+      <button class="btn-mark" id="markBtn" onclick="markComplete()">✅ Mark as Complete</button>
+      <button class="btn-next" onclick="nextTopic()">Next Topic →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════
+//  DATA
+// ════════════════════════════════════════
+const ROADMAPS = {
+  web:{
+    name:"Web Development",icon:"🌐",color:"var(--web)",
+    subtitle:"HTML → CSS → JavaScript → React",
+    modules:[
+      ["STAGE 0 — Before Web Dev",["What is a website","What is a browser","What is a frontend","What is a backend","What is full stack","What is VS Code","Install VS Code","Install Live Server Extension","Create project folder","File/folder structure"]],
+      ["HTML 1 — Introduction",["What is HTML","Why HTML is used","HTML document structure","Basic boilerplate","Tags and elements","Opening and closing tags","Attributes","Nesting"]],
+      ["HTML 2 — Basic Content Tags",["Headings h1-h6","Paragraphs","Line breaks br","Horizontal line hr","Comments"]],
+      ["HTML 3 — Text Formatting",["Bold b tag","Italic i tag","Underline u tag","Highlighting mark","Superscript sup","Subscript sub","Strong vs b","Em vs i"]],
+      ["HTML 4 — Links",["What is hyperlink","Internal links","External links","Open in new tab","href attribute","target=_blank"]],
+      ["HTML 5 — Images & Media",["Add images","Image path","Relative vs absolute path","Alt text","Image width and height","Audio tag","Video tag"]],
+      ["HTML 6 — Lists",["Ordered list ol","Unordered list ul","Nested list","Description list dl"]],
+      ["HTML 7 — Tables",["Creating tables","Rows tr and columns td","Table headings th","Merging cells","rowspan","colspan"]],
+      ["HTML 8 — Forms",["What is a form","Input fields","Labels","Buttons","Textarea","Select and option","Input types: text email password","Input types: radio checkbox file submit","placeholder required id for attributes"]],
+      ["HTML 9 — Semantic HTML",["Why semantic HTML matters","SEO basics","header nav main","section article aside footer","Accessibility"]],
+      ["HTML 10-14 — Advanced HTML",["HTML Entities","Iframes","Meta tags","Viewport meta","Accessibility best practices","Proper indentation","Naming files properly"]],
+      ["CSS 1 — Introduction",["What is CSS","Inline CSS","Internal CSS","External CSS"]],
+      ["CSS 2 — Selectors",["Element selector","Class selector .class","ID selector #id","Universal selector *","Group selector"]],
+      ["CSS 3-4 — Colors & Fonts",["Text color","Background color","Background image","Font family","Font size","Font weight","Text alignment","Text decoration"]],
+      ["CSS 5 — Box Model",["Content","Padding","Border","Margin","Width and height","box-sizing"]],
+      ["CSS 6-7 — Borders & Display",["border-radius","box-shadow","text-shadow","Block elements","Inline elements","display property","visibility","opacity"]],
+      ["CSS 8 — Positioning",["Static","Relative","Absolute","Fixed","Sticky","z-index","top bottom left right"]],
+      ["CSS 9 — Flexbox",["Flex container","Flex items","justify-content","align-items","flex-direction","gap","flex-wrap"]],
+      ["CSS 10 — Grid",["display: grid","grid-template-columns","grid-template-rows","gap","Responsive grids"]],
+      ["CSS 11-17 — Advanced CSS",["px % rem em vh vw units","Pseudo classes :hover :focus","::before ::after","Forms styling","Media queries","Transitions","Animations @keyframes","CSS Variables :root"]],
+      ["JS 1-4 — JS Basics",["What is JavaScript","var let const","Data types: String Number Boolean","Arithmetic operators","Comparison operators","Logical operators","console.log alert prompt"]],
+      ["JS 5-7 — Control Flow",["if else else-if","switch","for loop","while loop","do while","Functions","Arrow functions","Parameters and return"]],
+      ["JS 8-10 — Data & Objects",["String methods length toUpperCase","slice includes","Arrays push pop shift","map filter forEach","Objects key-value pairs","Nested objects"]],
+      ["JS 11-12 — DOM & Events",["What is DOM","getElementById querySelector","Change text and styles","Add remove class","click event","input event","submit event","mouseover event"]],
+      ["JS 13-15 — Advanced JS",["Form validation","Email validation","Template literals","Destructuring","Spread operator","map filter reduce find"]],
+      ["JS 16-20 — Async & APIs",["setTimeout","Callbacks","Promises","async/await","fetch()","What is API","JSON","Local Storage","try catch error handling"]],
+      ["React 1-5 — React Basics",["What is React","SPA","Vite setup","JSX","Functional components","Import export","Props","Passing data parent to child"]],
+      ["React 6-10 — Core React",["useState hook","Dynamic UI","Button click events","Conditional rendering","Lists with .map()","Controlled form inputs"]],
+      ["React 11-19 — Advanced React",["useEffect side effects","API calls in React","Loading state","React Router navigation","CSS modules","Tailwind basics","useRef useContext","Lifting state","Deploy to Netlify Vercel"]]
+    ]
+  },
+  ai:{
+    name:"AI / ML",icon:"🤖",color:"var(--ai)",
+    subtitle:"Python → Math → Data → ML → Deep Learning → NLP / GenAI",
+    modules:[
+      ["Stage 0 — AI/ML Basics",["What is Artificial Intelligence","What is Machine Learning","What is Deep Learning","AI vs ML vs DL","What is a model","What is training","What is prediction","What is a dataset"]],
+      ["Python 1-4 — Basics",["What is Python","Variables and data types","print input functions","if else elif","for while loops","Functions def return","Parameters and return values"]],
+      ["Python 5-8 — Data Structures",["Lists","Tuples","Sets","Dictionaries","String methods and slicing","File handling read write","CSV basics","OOP: Class Object Constructor"]],
+      ["Math 1-2 — Algebra & Graphs",["Fractions percentages ratios","Equations powers roots","x-axis y-axis","Linear graph","Slope basics","Curves and functions"]],
+      ["Math 3 — Statistics",["Mean","Median","Mode","Range","Variance","Standard deviation","Normal distribution","Outliers","Skewness","Correlation"]],
+      ["Math 4-6 — Probability & Linear Algebra",["Probability basics","Events","Conditional probability","Bayes theorem","Scalars Vectors Matrices","Matrix operations","Dot product","Derivative basics","Gradient idea"]],
+      ["Data 1-2 — NumPy",["What is data","Types of data","Structured vs unstructured","Features and labels","NumPy arrays","Array indexing and slicing","Array operations","Shape and reshaping"]],
+      ["Data 3-4 — Pandas",["DataFrames","Series","read_csv()","head() info() describe()","Selecting columns","Filtering rows","isnull() dropna() fillna()","Handling duplicates"]],
+      ["Data 5-6 — EDA & Visualization",["Bar chart","Line chart","Histogram","Scatter plot","Box plot","Matplotlib basics","Seaborn basics","Exploratory Data Analysis","Finding patterns and correlations"]],
+      ["ML 1-4 — ML Concepts",["What is machine learning","Supervised learning","Unsupervised learning","Reinforcement learning","Labeled vs unlabeled data","Features vs target","Regression","Classification"]],
+      ["Core Algorithms",["Linear Regression","Logistic Regression","Decision Tree","Random Forest","K-Nearest Neighbors KNN","Naive Bayes","Support Vector Machine SVM","K-Means Clustering","PCA dimensionality reduction"]],
+      ["Model Training",["Train Test Split","Overfitting","Underfitting","Bias vs Variance","Cross Validation","MAE MSE RMSE","R² score","Accuracy Precision Recall","F1 Score","Confusion Matrix"]],
+      ["Feature Engineering",["Label encoding","One-hot encoding","Scaling normalization","Standardization","Feature selection","Categorical data handling","Scikit-learn fit predict","train_test_split"]],
+      ["Deep Learning",["What is Deep Learning","Neural network basics","Input Hidden Output layers","Weights and bias","ReLU Sigmoid Softmax","Loss functions","Gradient descent","Adam optimizer","TensorFlow Keras basics","PyTorch basics"]],
+      ["Computer Vision",["Image data and pixels","Image classification","Object detection","Face detection","OpenCV basics","CNN Convolutional Neural Network"]],
+      ["NLP",["What is NLP","Tokenization","Stopwords Stemming Lemmatization","Bag of Words","TF-IDF","Sentiment analysis","Text classification","Transformers","BERT GPT basics","Hugging Face"]],
+      ["Generative AI & Deployment",["What is Generative AI","What is LLM","Prompt engineering","Embeddings","Vector databases","RAG basics","Fine-tuning","AI agents","Save model with pickle joblib","Streamlit Flask FastAPI","MLOps basics"]]
+    ]
+  },
+  ds:{
+    name:"Data Science",icon:"📊",color:"var(--ds)",
+    subtitle:"Python → Statistics → Pandas → Visualization → SQL → ML",
+    modules:[
+      ["Stage 0 — What is Data Science",["What is data","What is Data Science","What is Data Analytics","Data Science vs ML","What is Business Intelligence","What is a dataset","What is prediction","What is insight"]],
+      ["Python 1-5 — Basics",["What is Python","Installing Python","Google Colab Jupyter Notebook","Variables data types","print input","if else elif","for while loops","Functions def return"]],
+      ["Python 6-9 — Advanced",["Lists Tuples Sets","Dictionaries","String methods slicing","File handling","Read write CSV","OOP Class Object Constructor"]],
+      ["Statistics 1-2 — Descriptive",["Mean","Median","Mode","Range","Quartiles Percentiles","Variance","Standard deviation","Normal distribution","Skewness and spread","Outliers"]],
+      ["Statistics 3-5 — Probability",["Probability basics","Events","Conditional probability","Independent events","Correlation","Positive negative no correlation","Hypothesis testing","Null vs alternative hypothesis","p-value and significance"]],
+      ["NumPy",["NumPy arrays","Indexing and slicing","Shape and dimensions","Array operations","Reshaping"]],
+      ["Pandas — Core",["What is Pandas","DataFrame","Series","read_csv()","head() tail() info()","describe() shape columns","Select columns","Filter rows","Conditions in data"]],
+      ["Data Cleaning",["Missing values","Duplicate values","Wrong formats","isnull() dropna()","fillna() drop_duplicates()","Rename columns","Change data types","Create new columns","Sort data"]],
+      ["Grouping & Merging",["groupby()","Sum mean count aggregation","Combine datasets","Merge tables","Join columns"]],
+      ["Data Analysis",["Exploratory Data Analysis EDA","Understand dataset structure","Ask questions from data","Find patterns","Univariate analysis","Bivariate analysis","Multivariate analysis","Business thinking in DS","Turn data into decisions"]],
+      ["Data Visualization",["Matplotlib line chart bar chart","Histogram pie chart scatter plot","Seaborn distribution plots","Heatmaps pair plots box plots","Choosing the right chart","Dashboard thinking"]],
+      ["SQL",["What is SQL","What is a database","SELECT FROM WHERE","ORDER BY LIMIT","AND OR IN LIKE BETWEEN","COUNT SUM AVG MIN MAX","GROUP BY HAVING","INNER LEFT RIGHT JOIN","Subqueries"]],
+      ["Excel",["Sorting and filtering","Formulas","Pivot tables","Charts in Excel","Conditional formatting"]],
+      ["ML in Data Science",["Supervised vs unsupervised","Train test split","Label encoding","One-hot encoding","Scaling normalization","Linear Regression","Logistic Regression","Decision Tree","Random Forest","KNN K-Means","Accuracy Precision Recall F1","MAE MSE R² Score","Overfitting underfitting"]],
+      ["Business Storytelling",["How to present findings","Explain charts simply","Tell a story with data","Make conclusions from analysis","Give recommendations"]]
+    ]
+  }
+};
+
+const QUOTES = [
+  "Every expert was once a beginner. Keep going. 🌱",
+  "Code a little every day. Consistency beats intensity. 💪",
+  "The best time to learn was yesterday. The next best time is now. ⏰",
+  "One topic at a time. Small steps build big skills. 🔑",
+  "Learning is not a destination — it's a daily habit. 🧠",
+  "Progress, not perfection. You got this. 🚀",
+  "Debugging is just puzzle solving. Embrace it. 🔍",
+  "Every line of code you write makes you better. ✨"
+];
+
+const EXPLANATIONS = {
+  default:(t)=>`<h4>📖 About: ${t}</h4>
+<p>This topic is an important part of your learning journey. Here's what you need to understand:</p>
+<ul style="margin:10px 0 0 16px;line-height:2;">
+<li>Study the concept of <strong>${t}</strong> from a beginner's perspective.</li>
+<li>Look for practical examples — how is it used in real projects?</li>
+<li>Try to write notes in your own words after reading.</li>
+<li>Practice by building a small example using this concept.</li>
+</ul>
+<p style="margin-top:12px;">💡 <em>Tip: Search "${t} tutorial for beginners" on YouTube or read MDN/official docs for the best explanations.</em></p>`
+};
+
+function getExplanation(topic){
+  const t=topic.toLowerCase();
+  if(t.includes("html"))return`<h4>📖 What is HTML?</h4><p>HTML (HyperText Markup Language) is the skeleton of every webpage. It tells the browser what content to display — headings, paragraphs, images, links, and more. HTML uses <code>&lt;tags&gt;</code> to mark up content. Every tag has an opening <code>&lt;tag&gt;</code> and a closing <code>&lt;/tag&gt;</code>. Example: <code>&lt;h1&gt;Hello World&lt;/h1&gt;</code> displays a big heading. HTML is not a programming language — it's a markup language that structures content.</p>`;
+  if(t.includes("css"))return`<h4>📖 What is CSS?</h4><p>CSS (Cascading Style Sheets) is what makes websites look beautiful. While HTML creates structure, CSS adds colors, fonts, spacing, layouts, and animations. You write CSS like this: <code>h1 { color: blue; font-size: 24px; }</code>. The "cascade" means styles flow from top to bottom and more specific rules win. CSS is what separates a plain text document from a gorgeous website.</p>`;
+  if(t.includes("javascript")||t.includes("js "))return`<h4>📖 What is JavaScript?</h4><p>JavaScript (JS) is the programming language of the web. It makes websites interactive. When you click a button and something happens, submit a form, see a popup, or watch a live counter — that's JavaScript. JS runs directly in your browser. You can write it in a <code>&lt;script&gt;</code> tag or a separate <code>.js</code> file. Example: <code>alert("Hello!")</code> shows a popup. JS is the most widely used programming language in the world.</p>`;
+  if(t.includes("react"))return`<h4>📖 What is React?</h4><p>React is a JavaScript library created by Meta (Facebook) for building fast, modern UIs. Instead of writing HTML directly, you build <strong>components</strong> — reusable pieces of UI. React uses JSX, which looks like HTML inside JavaScript. React automatically updates only the parts of the page that change, making apps very fast. Most modern web apps (Instagram, Airbnb, Netflix) use React or similar frameworks.</p>`;
+  if(t.includes("python"))return`<h4>📖 What is Python?</h4><p>Python is one of the world's most popular and beginner-friendly programming languages. It reads almost like English! Used in AI/ML, data science, web backends, automation, and more. Example: <code>print("Hello World")</code> — that's your first Python program. Python uses indentation (spaces) instead of curly braces. It's the #1 language for Machine Learning and Data Science.</p>`;
+  if(t.includes("machine learning")||t.includes("ml"))return`<h4>📖 What is Machine Learning?</h4><p>Machine Learning is teaching computers to learn from data instead of programming every rule manually. For example, instead of writing rules to detect spam emails, you show the computer thousands of spam/not-spam examples and it <em>learns</em> the pattern itself. There are 3 main types: <strong>Supervised Learning</strong> (labeled data), <strong>Unsupervised Learning</strong> (finds patterns alone), and <strong>Reinforcement Learning</strong> (learns by trial and error).</p>`;
+  if(t.includes("pandas"))return`<h4>📖 What is Pandas?</h4><p>Pandas is a Python library for working with data. Think of it like Excel but for programmers. It gives you a <strong>DataFrame</strong> — a table with rows and columns. You can load a CSV file with <code>pd.read_csv("data.csv")</code>, then filter, sort, group, and clean the data easily. Pandas is one of the most important tools in Data Science and AI/ML.</p>`;
+  if(t.includes("sql"))return`<h4>📖 What is SQL?</h4><p>SQL (Structured Query Language) is used to talk to databases. Need to find all users who signed up last month? Use SQL! Basic syntax: <code>SELECT name FROM users WHERE city = 'Mumbai'</code>. SQL is essential for Data Science — almost all real-world data lives in databases. The key commands are SELECT, FROM, WHERE, ORDER BY, GROUP BY, and JOIN.</p>`;
+  if(t.includes("numpy"))return`<h4>📖 What is NumPy?</h4><p>NumPy is the foundation of scientific Python. It provides <strong>arrays</strong> — faster and more powerful than Python lists. You can do math on entire arrays at once: <code>arr * 2</code> doubles every element instantly. NumPy is used behind the scenes by Pandas, Scikit-learn, TensorFlow, and almost every other data/ML library. Key operations: create arrays, reshape, slice, perform math.</p>`;
+  if(t.includes("flexbox"))return`<h4>📖 What is Flexbox?</h4><p>Flexbox is a CSS layout system that makes it easy to align and distribute elements. Add <code>display: flex</code> to a container and its children become flexible. Use <code>justify-content</code> to align horizontally and <code>align-items</code> to align vertically. Centering something perfectly: <code>display: flex; justify-content: center; align-items: center;</code>. Flexbox replaced messy float-based layouts.</p>`;
+  if(t.includes("api"))return`<h4>📖 What is an API?</h4><p>API (Application Programming Interface) is a way for different software to talk to each other. Think of it as a waiter in a restaurant — you (the app) tell the waiter (API) what you want, the waiter goes to the kitchen (server) and brings back your food (data). You use <code>fetch("https://api.example.com/data")</code> in JavaScript to call an API and get JSON data back, then display it on your page.</p>`;
+  return EXPLANATIONS.default(topic);
+}
+
+const QUIZZES = {
+  default:(t)=>[
+    {q:`What is the primary purpose of "${t}"?`,opts:["To style a webpage","To structure content","It is a core concept in this topic","To connect to databases"],a:2},
+    {q:`Which phase do you learn "${t}" in?`,opts:["Beginner phase","Intermediate phase","Advanced phase","All of the above"],a:3}
+  ]
+};
+
+function getQuiz(topic){
+  const t=topic.toLowerCase();
+  if(t.includes("html"))return[
+    {q:"What does HTML stand for?",opts:["HyperText Markup Language","High Tech Modern Language","HyperText Modern Links","High Transfer Markup Language"],a:0},
+    {q:"Which tag is used for the largest heading?",opts:["<h6>","<heading>","<h1>","<head>"],a:2},
+    {q:"Which tag creates a paragraph?",opts:["<para>","<p>","<text>","<pr>"],a:1}
+  ];
+  if(t.includes("css"))return[
+    {q:"What does CSS stand for?",opts:["Computer Style Sheets","Cascading Style Sheets","Creative Style System","Colorful Style Sheets"],a:1},
+    {q:"Which CSS property changes text color?",opts:["font-color","text-color","color","foreground"],a:2},
+    {q:"How do you select an element with class 'box' in CSS?",opts:["#box",".box","box","*box"],a:1}
+  ];
+  if(t.includes("flexbox"))return[
+    {q:"Which property turns on Flexbox?",opts:["display: block","display: flex","flex: on","layout: flex"],a:1},
+    {q:"Which property centers items horizontally in a flex container?",opts:["align-items","text-align","justify-content","center-content"],a:2}
+  ];
+  if(t.includes("python"))return[
+    {q:"How do you print 'Hello' in Python?",opts:["echo 'Hello'","console.log('Hello')","print('Hello')","printf('Hello')"],a:2},
+    {q:"Which keyword creates a variable in Python?",opts:["var","let","const","None — just write the name"],a:3},
+    {q:"What type is the value 3.14 in Python?",opts:["int","str","float","bool"],a:2}
+  ];
+  if(t.includes("pandas"))return[
+    {q:"Which function reads a CSV file in Pandas?",opts:["pd.open_csv()","pd.read_csv()","pd.load_csv()","pd.import_csv()"],a:1},
+    {q:"What is a DataFrame?",opts:["A chart","A table with rows and columns","A Python list","A type of loop"],a:1}
+  ];
+  if(t.includes("sql"))return[
+    {q:"Which SQL keyword retrieves data?",opts:["GET","FETCH","SELECT","RETRIEVE"],a:2},
+    {q:"Which clause filters rows in SQL?",opts:["FILTER","HAVING","WHERE","LIMIT"],a:2},
+    {q:"What does JOIN do in SQL?",opts:["Deletes tables","Combines rows from two tables","Creates a new database","Counts rows"],a:1}
+  ];
+  if(t.includes("machine learning")||t.includes("ml"))return[
+    {q:"What is supervised learning?",opts:["Learning without data","Learning from labeled data","Learning by watching videos","Learning by trial and error"],a:1},
+    {q:"Which library is commonly used for ML in Python?",opts:["ReactJS","Scikit-learn","Bootstrap","jQuery"],a:1}
+  ];
+  return QUIZZES.default(topic);
+}
+
+// ════════════════════════════════════════
+//  STATE
+// ════════════════════════════════════════
+let currentUser=null;
+let progress={};  // {web:{modIdx:{topicIdx:bool}}}
+let studyLog={};  // {YYYY-MM-DD: true}
+let studyTime=0;  // minutes
+let studyTimer=null;
+let posts=[];
+let streakData={count:0,lastDate:null};
+let currentStudy={rm:null,modIdx:null,topicIdx:null};
+let quizAnswers=[];
+let quizPassed=false;
+
+const SK="cc_";
+function save(key,val){localStorage.setItem(SK+key,JSON.stringify(val));}
+function load(key,def=null){try{const v=localStorage.getItem(SK+key);return v?JSON.parse(v):def;}catch{return def;}}
+
+// ════════════════════════════════════════
+//  AUTH
+// ════════════════════════════════════════
+function switchAuthTab(tab){
+  document.getElementById('loginTabBtn').classList.toggle('active',tab==='login');
+  document.getElementById('signupTabBtn').classList.toggle('active',tab==='signup');
+  document.getElementById('loginForm').style.display=tab==='login'?'block':'none';
+  document.getElementById('signupForm').style.display=tab==='signup'?'block':'none';
+}
+
+function doLogin(){
+  const email=document.getElementById('loginEmail').value.trim();
+  const pass=document.getElementById('loginPass').value;
+  const users=load('users',{});
+  const err=document.getElementById('loginErr');
+  if(users[email]&&users[email].pass===pass){
+    currentUser=users[email];
+    save('session',email);
+    bootApp();
+  } else {
+    err.style.display='block';
+  }
+}
+
+function doSignup(){
+  const name=document.getElementById('signupName').value.trim();
+  const email=document.getElementById('signupEmail').value.trim();
+  const pass=document.getElementById('signupPass').value;
+  const err=document.getElementById('signupErr');
+  if(!name||!email||pass.length<6){err.style.display='block';return;}
+  const users=load('users',{});
+  if(users[email]){err.textContent="Email already exists.";err.style.display='block';return;}
+  const user={name,email,pass,joined:new Date().toISOString()};
+  users[email]=user;
+  save('users',users);
+  currentUser=user;
+  save('session',email);
+  bootApp();
+}
+
+function doLogout(){
+  stopStudyTimer();
+  save('session',null);
+  currentUser=null;
+  document.getElementById('authPage').classList.add('active');
+  document.getElementById('appPage').classList.remove('active');
+}
+
+function checkSession(){
+  const email=load('session',null);
+  if(email){
+    const users=load('users',{});
+    if(users[email]){currentUser=users[email];return true;}
+  }
+  return false;
+}
+
+// ════════════════════════════════════════
+//  BOOT
+// ════════════════════════════════════════
+function bootApp(){
+  document.getElementById('authPage').classList.remove('active');
+  document.getElementById('appPage').classList.add('active');
+
+  progress=load('progress_'+currentUser.email,{});
+  studyLog=load('studylog_'+currentUser.email,{});
+  studyTime=load('studytime_'+currentUser.email,0);
+  posts=load('posts',[]);
+  streakData=load('streak_'+currentUser.email,{count:0,lastDate:null});
+
+  ensureProgress();
+  updateStreak();
+
+  // Build roadmap panels
+  Object.keys(ROADMAPS).forEach(k=>buildRoadmapPanel(k));
+
+  renderAll();
+  switchView('dashboard');
+  buildHeatmap();
+  renderCommunity();
+}
+
+function ensureProgress(){
+  Object.keys(ROADMAPS).forEach(rk=>{
+    if(!progress[rk])progress[rk]={};
+    ROADMAPS[rk].modules.forEach(([,topics],mi)=>{
+      if(!progress[rk][mi])progress[rk][mi]={};
+      topics.forEach((_,ti)=>{
+        if(typeof progress[rk][mi][ti]!=='boolean')progress[rk][mi][ti]=false;
+      });
+    });
+  });
+  saveProgress();
+}
+
+function saveProgress(){save('progress_'+currentUser.email,progress);}
+
+// ════════════════════════════════════════
+//  COUNTS
+// ════════════════════════════════════════
+function getCounts(rk){
+  let total=0,done=0;
+  ROADMAPS[rk].modules.forEach(([,topics],mi)=>{
+    topics.forEach((_,ti)=>{total++;if(progress[rk]?.[mi]?.[ti])done++;});
+  });
+  return{total,done,pct:total?Math.round(done/total*100):0};
+}
+
+function getGlobal(){
+  let total=0,done=0;
+  Object.keys(ROADMAPS).forEach(k=>{const c=getCounts(k);total+=c.total;done+=c.done;});
+  return{total,done,pct:total?Math.round(done/total*100):0};
+}
+
+// ════════════════════════════════════════
+//  STREAK
+// ════════════════════════════════════════
+function updateStreak(){
+  const today=todayStr();
+  if(streakData.lastDate===today)return;
+  const yest=new Date();yest.setDate(yest.getDate()-1);
+  const yestStr=yest.toISOString().split('T')[0];
+  if(streakData.lastDate===yestStr){
+    streakData.count++;
+  } else if(streakData.lastDate!==today){
+    streakData.count=1;
+  }
+  streakData.lastDate=today;
+  studyLog[today]=true;
+  save('studylog_'+currentUser.email,studyLog);
+  save('streak_'+currentUser.email,streakData);
+}
+
+function bumpStreak(){
+  const today=todayStr();
+  if(!studyLog[today]){
+    studyLog[today]=true;
+    save('studylog_'+currentUser.email,studyLog);
+    updateStreak();
+  }
+}
+
+function todayStr(){return new Date().toISOString().split('T')[0];}
+
+// ════════════════════════════════════════
+//  RENDER ALL
+// ════════════════════════════════════════
+function renderAll(){
+  // Sidebar
+  document.getElementById('sidebarName').textContent=currentUser.name;
+  document.getElementById('sidebarEmail').textContent=currentUser.email;
+  renderDashboard();
+  renderProgress();
+  renderBadges();
+  renderProfile();
+  // Refresh roadmap topic states
+  Object.keys(ROADMAPS).forEach(rk=>refreshRoadmapTopics(rk));
+}
+
+function renderDashboard(){
+  const g=getGlobal();
+  const hr=new Date().getHours();
+  const greet=hr<12?"Good morning ☀️":hr<17?"Good afternoon 🌤️":"Good evening 🌙";
+  document.getElementById('dashGreeting').textContent=greet;
+  document.getElementById('dashName').textContent=currentUser.name+"!";
+  document.getElementById('streakNum').textContent=streakData.count;
+  document.getElementById('dashQuote').textContent=QUOTES[new Date().getDay()%QUOTES.length];
+  document.getElementById('dTotalTopics').textContent=g.total;
+  document.getElementById('dDoneTopics').textContent=g.done;
+  document.getElementById('dPercent').textContent=g.pct+"%";
+  document.getElementById('dTime').textContent=studyTime+"m";
+
+  ['web','ai','ds'].forEach(rk=>{
+    const c=getCounts(rk);
+    document.getElementById(`dash${rk.charAt(0).toUpperCase()+rk.slice(1)}Bar`).style.width=c.pct+'%';
+    document.getElementById(`dash${rk.charAt(0).toUpperCase()+rk.slice(1)}Pct`).textContent=`${c.pct}% • ${c.done}/${c.total} topics`;
+  });
+
+  // Continue card
+  let lastTopic=load('lastTopic_'+currentUser.email,null);
+  if(lastTopic){
+    document.getElementById('continueCard').style.display='flex';
+    document.getElementById('continueTopicName').textContent=lastTopic.topic;
+  }
+}
+
+function renderProgress(){
+  const sw=studyTime;
+  document.getElementById('progTime').textContent=sw>=60?`${Math.floor(sw/60)}h ${sw%60}m`:sw+"m";
+  ['web','ai','ds'].forEach(rk=>{
+    const c=getCounts(rk);
+    const key=rk.charAt(0).toUpperCase()+rk.slice(1);
+    const fill=document.getElementById(`p${key}Fill`);
+    const nums=document.getElementById(`p${key}Nums`);
+    if(fill)fill.style.width=c.pct+'%';
+    if(nums)nums.textContent=`${c.done} / ${c.total} topics (${c.pct}%)`;
+  });
+  renderCompletedList();
+}
+
+function renderCompletedList(){
+  const el=document.getElementById('completedItems');
+  const items=[];
+  Object.keys(ROADMAPS).forEach(rk=>{
+    ROADMAPS[rk].modules.forEach(([modTitle,topics],mi)=>{
+      topics.forEach((topic,ti)=>{
+        if(progress[rk]?.[mi]?.[ti])items.push({topic,modTitle,rk});
+      });
+    });
+  });
+  if(!items.length){el.innerHTML='<div style="color:var(--muted);font-size:14px;padding:10px;">No topics completed yet. Start learning!</div>';return;}
+  el.innerHTML=items.map(i=>`<div class="comp-item">
+    <span class="ci-check">✅</span>
+    <div><div class="ci-text">${i.topic}</div><div class="ci-rm">${ROADMAPS[i.rk].name} • ${i.modTitle}</div></div>
+  </div>`).join('');
+}
+
+function renderBadges(){
+  const g=getGlobal();
+  const defs=[
+    {emoji:"🌱",name:"First Step",desc:"Complete 1 topic",earned:g.done>=1},
+    {emoji:"🔥",name:"On Fire",desc:"7-day streak",earned:streakData.count>=7},
+    {emoji:"📚",name:"Learner",desc:"Complete 10 topics",earned:g.done>=10},
+    {emoji:"⚡",name:"Speedster",desc:"Complete 25 topics",earned:g.done>=25},
+    {emoji:"🧠",name:"Knowledge",desc:"Complete 50 topics",earned:g.done>=50},
+    {emoji:"🏆",name:"Champion",desc:"Complete 100 topics",earned:g.done>=100},
+    {emoji:"💯",name:"Dedicated",desc:"30-day streak",earned:streakData.count>=30},
+    {emoji:"🎓",name:"Graduate",desc:"Complete a full roadmap",earned:Object.keys(ROADMAPS).some(rk=>getCounts(rk).pct===100)}
+  ];
+  document.getElementById('badgesGrid').innerHTML=defs.map(b=>
+    b.earned
+    ?`<div class="badge-item earned"><div class="bi-emoji">${b.emoji}</div><div class="bi-name">${b.name}</div></div>`
+    :`<div class="badge-item"><div class="bi-lock">🔒</div><div class="bi-name">${b.name}</div></div>`
+  ).join('');
+}
+
+function renderProfile(){
+  document.getElementById('profName').textContent=currentUser.name;
+  document.getElementById('profEmail').textContent=currentUser.email;
+  document.getElementById('profJoined').textContent="Joined: "+new Date(currentUser.joined).toLocaleDateString('en-IN',{year:'numeric',month:'long',day:'numeric'});
+}
+
+// ════════════════════════════════════════
+//  BUILD ROADMAP PANELS
+// ════════════════════════════════════════
+function buildRoadmapPanel(rk){
+  const rm=ROADMAPS[rk];
+  const c=getCounts(rk);
+  const color=rm.color;
+  const sectionId={'web':'rmWeb','ai':'rmAi','ds':'rmDs'}[rk];
+  const section=document.getElementById(sectionId);
+
+  section.innerHTML=`
+    <div class="rm-header">
+      <div class="rm-title">
+        <div class="rm-big-icon" style="background:linear-gradient(135deg,${color},rgba(255,255,255,.15));">${rm.icon}</div>
+        <div><h2>${rm.name}</h2><p>${rm.subtitle}</p></div>
+      </div>
+      <div class="rm-prog-mini">
+        <div class="rm-prog-top"><span>${c.done}/${c.total} completed</span><span id="rmPct_${rk}">${c.pct}%</span></div>
+        <div class="rm-prog-bar"><div class="rm-prog-fill" id="rmFill_${rk}" style="background:${color};width:${c.pct}%;"></div></div>
+      </div>
+    </div>
+    <div class="module-list" id="modList_${rk}"></div>`;
+
+  const list=section.querySelector(`#modList_${rk}`);
+  rm.modules.forEach(([modTitle,topics],mi)=>{
+    const card=document.createElement('div');
+    card.className='module-card';
+    card.id=`mod_${rk}_${mi}`;
+    const doneCount=topics.filter((_,ti)=>progress[rk]?.[mi]?.[ti]).length;
+    card.innerHTML=`
+      <div class="module-head" onclick="toggleModule('${rk}',${mi})">
+        <div class="module-num" style="background:${color};">${String(mi+1).padStart(2,'0')}</div>
+        <div class="module-info"><h3>${modTitle}</h3><p>${topics.length} topics</p></div>
+        <div class="module-pills">
+          <span class="pill" id="mpill_${rk}_${mi}">${doneCount}/${topics.length}</span>
+          <span class="module-arrow">▼</span>
+        </div>
+      </div>
+      <div class="module-body">
+        <div class="topic-grid" id="tgrid_${rk}_${mi}">
+          ${topics.map((topic,ti)=>`
+            <div class="topic-item ${progress[rk]?.[mi]?.[ti]?'done':''}" id="ti_${rk}_${mi}_${ti}"
+              onclick="openStudy('${rk}',${mi},${ti})">
+              <div class="topic-check">${progress[rk]?.[mi]?.[ti]?'✓':''}</div>
+              <span class="topic-label">${topic}</span>
+            </div>`).join('')}
+        </div>
+      </div>`;
+    list.appendChild(card);
+  });
+}
+
+function toggleModule(rk,mi){
+  const card=document.getElementById(`mod_${rk}_${mi}`);
+  card.classList.toggle('open');
+}
+
+function refreshRoadmapTopics(rk){
+  const c=getCounts(rk);
+  const fill=document.getElementById(`rmFill_${rk}`);
+  const pct=document.getElementById(`rmPct_${rk}`);
+  if(fill)fill.style.width=c.pct+'%';
+  if(pct)pct.textContent=c.pct+'%';
+  ROADMAPS[rk].modules.forEach(([,topics],mi)=>{
+    const doneCount=topics.filter((_,ti)=>progress[rk]?.[mi]?.[ti]).length;
+    const pill=document.getElementById(`mpill_${rk}_${mi}`);
+    if(pill)pill.textContent=`${doneCount}/${topics.length}`;
+    topics.forEach((_,ti)=>{
+      const el=document.getElementById(`ti_${rk}_${mi}_${ti}`);
+      if(!el)return;
+      const done=progress[rk]?.[mi]?.[ti];
+      el.className='topic-item '+(done?'done':'');
+      el.querySelector('.topic-check').textContent=done?'✓':'';
+    });
+  });
+}
+
+function switchRmTab(rk){
+  document.querySelectorAll('.rm-section').forEach(s=>s.classList.remove('active'));
+  document.getElementById({'web':'rmWeb','ai':'rmAi','ds':'rmDs'}[rk]).classList.add('active');
+  document.querySelectorAll('.rm-tab-btn').forEach(b=>b.classList.remove('active-web','active-ai','active-ds'));
+  const btns=[...document.querySelectorAll('.rm-tab-btn')];
+  const idx={'web':0,'ai':1,'ds':2}[rk];
+  if(btns[idx])btns[idx].classList.add(`active-${rk}`);
+}
+
+// ════════════════════════════════════════
+//  STUDY MODAL
+// ════════════════════════════════════════
+function openStudy(rk,mi,ti){
+  currentStudy={rk,mi,ti};
+  const topic=ROADMAPS[rk].modules[mi][1][ti];
+  const modTitle=ROADMAPS[rk].modules[mi][0];
+  quizPassed=progress[rk]?.[mi]?.[ti]||false;
+  quizAnswers=[];
+
+  document.getElementById('studyBreadcrumb').textContent=`${ROADMAPS[rk].name} > ${modTitle}`;
+  document.getElementById('studyTopicTitle').textContent=topic;
+  document.getElementById('studyExplanation').innerHTML=getExplanation(topic);
+  document.getElementById('badgeAnim').classList.remove('show');
+  document.getElementById('studyContent').style.display='block';
+  document.getElementById('markBtn').disabled=false;
+
+  // Quiz
+  const quiz=getQuiz(topic);
+  const qSection=document.getElementById('quizSection');
+  qSection.innerHTML=`<div class="quiz-title">🧠 Quick Quiz — Answer to unlock completion</div>`+
+    quiz.map((q,qi)=>`
+      <div class="quiz-q" id="qq_${qi}">
+        <p>Q${qi+1}. ${q.q}</p>
+        <div class="quiz-opts">
+          ${q.opts.map((opt,oi)=>`<div class="quiz-opt" onclick="answerQuiz(${qi},${oi},${q.a})" id="qo_${qi}_${oi}">${opt}</div>`).join('')}
+        </div>
+        <div class="quiz-result" id="qr_${qi}" style="display:none;"></div>
+      </div>`).join('');
+
+  // Save last topic
+  save('lastTopic_'+currentUser.email,{topic,rk,mi,ti});
+
+  document.getElementById('studyModal').classList.add('open');
+  startStudyTimer();
+}
+
+function answerQuiz(qi,oi,correct){
+  const alreadyAnswered=quizAnswers[qi]!==undefined;
+  if(alreadyAnswered)return;
+  quizAnswers[qi]=oi;
+  const opts=document.querySelectorAll(`#qq_${qi} .quiz-opt`);
+  opts.forEach(o=>o.style.pointerEvents='none');
+  document.getElementById(`qo_${qi}_${correct}`).classList.add('correct');
+  const res=document.getElementById(`qr_${qi}`);
+  if(oi===correct){
+    res.className='quiz-result pass';res.textContent='✅ Correct!';
+  } else {
+    document.getElementById(`qo_${qi}_${oi}`).classList.add('wrong');
+    res.className='quiz-result fail';res.textContent='❌ Wrong. The correct answer is highlighted.';
+  }
+  res.style.display='block';
+  const quiz=getQuiz(ROADMAPS[currentStudy.rk].modules[currentStudy.mi][1][currentStudy.ti]);
+  if(quizAnswers.filter(a=>a!==undefined).length>=quiz.length){
+    const allCorrect=quiz.every((q,i)=>quizAnswers[i]===q.a);
+    quizPassed=allCorrect;
+    if(!allCorrect)document.getElementById('markBtn').disabled=false;
+  }
+}
+
+function markComplete(){
+  const {rk,mi,ti}=currentStudy;
+  progress[rk][mi][ti]=true;
+  saveProgress();
+  bumpStreak();
+  document.getElementById('studyContent').style.display='none';
+  const anim=document.getElementById('badgeAnim');
+  anim.innerHTML=`<div class="badge-emoji">🎉</div><div class="badge-text">Topic Completed! Keep it up!</div>`;
+  anim.classList.add('show');
+  refreshRoadmapTopics(rk);
+  renderAll();
+  setTimeout(()=>{
+    document.getElementById('studyContent').style.display='block';
+    anim.classList.remove('show');
+  },2000);
+}
+
+function nextTopic(){
+  const {rk,mi,ti}=currentStudy;
+  const topics=ROADMAPS[rk].modules[mi][1];
+  if(ti+1<topics.length){openStudy(rk,mi,ti+1);}
+  else if(mi+1<ROADMAPS[rk].modules.length){openStudy(rk,mi+1,0);}
+  else{closeStudy();}
+}
+
+function closeStudy(){
+  document.getElementById('studyModal').classList.remove('open');
+  stopStudyTimer();
+}
+
+function startStudyTimer(){
+  if(studyTimer)clearInterval(studyTimer);
+  let sec=0;
+  studyTimer=setInterval(()=>{
+    sec++;
+    if(sec%60===0){
+      studyTime++;
+      save('studytime_'+currentUser.email,studyTime);
+      document.getElementById('dTime').textContent=studyTime+"m";
+    }
+  },1000);
+}
+
+function stopStudyTimer(){if(studyTimer){clearInterval(studyTimer);studyTimer=null;}}
+
+// ════════════════════════════════════════
+//  NAVIGATION
+// ════════════════════════════════════════
+function switchView(view){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.querySelectorAll('.mob-nav-btn').forEach(n=>n.classList.remove('active'));
+  document.getElementById('view-'+view).classList.add('active');
+  document.querySelectorAll(`[data-view="${view}"]`).forEach(el=>el.classList.add('active'));
+  if(view==='progress'){renderProgress();buildHeatmap();}
+  if(view==='community'){renderCommunity();}
+  if(view==='dashboard'){renderDashboard();}
+}
+
+document.querySelectorAll('.nav-item,.mob-nav-btn').forEach(btn=>{
+  btn.addEventListener('click',()=>switchView(btn.dataset.view));
+});
+
+function goToRoadmap(rk){
+  switchView('roadmap');
+  switchRmTab(rk);
+}
+
+function continueLearning(){
+  const data=load('lastTopic_'+currentUser.email,null);
+  if(data){openStudy(data.rk,data.mi,data.ti);}
+}
+
+// ════════════════════════════════════════
+//  HEATMAP
+// ════════════════════════════════════════
+function buildHeatmap(){
+  const container=document.getElementById('heatmap');
+  container.innerHTML='';
+  const today=new Date();
+  const todayS=todayStr();
+  for(let i=89;i>=0;i--){
+    const d=new Date(today);d.setDate(d.getDate()-i);
+    const ds=d.toISOString().split('T')[0];
+    const div=document.createElement('div');
+    div.className='hm-day'+(studyLog[ds]?' has-study':'')+(ds===todayS?' today':'');
+    div.title=ds;
+    container.appendChild(div);
+  }
+}
+
+// ════════════════════════════════════════
+//  COMMUNITY
+// ════════════════════════════════════════
+function submitPost(){
+  const text=document.getElementById('postText').value.trim();
+  if(!text)return;
+  const post={id:Date.now(),author:currentUser.name,email:currentUser.email,
+    text,time:new Date().toISOString(),likes:0,likedBy:[]};
+  posts.unshift(post);
+  save('posts',posts);
+  document.getElementById('postText').value='';
+  renderCommunity();
+}
+
+function likePost(id){
+  const post=posts.find(p=>p.id===id);
+  if(!post)return;
+  const liked=post.likedBy.includes(currentUser.email);
+  if(liked){post.likes--;post.likedBy=post.likedBy.filter(e=>e!==currentUser.email);}
+  else{post.likes++;post.likedBy.push(currentUser.email);}
+  save('posts',posts);
+  renderCommunity();
+}
+
+function renderCommunity(){
+  const feed=document.getElementById('postFeed');
+  feed.innerHTML=posts.length?posts.map(p=>{
+    const liked=p.likedBy.includes(currentUser.email);
+    const t=new Date(p.time);
+    return`<div class="post-card">
+      <div class="post-top">
+        <div class="post-avatar">${p.author.charAt(0).toUpperCase()}</div>
+        <div><div class="post-author">${p.author}</div><div class="post-time">${t.toLocaleDateString()} ${t.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}</div></div>
+      </div>
+      <div class="post-text">${p.text}</div>
+      <button class="post-like ${liked?'liked':''}" onclick="likePost(${p.id})">❤️ ${p.likes}</button>
+    </div>`;
+  }).join(''):`<div style="color:var(--muted);padding:20px;text-align:center;font-size:14px;">No posts yet. Be the first to share! 👋</div>`;
+
+  // Leaderboard from localStorage users
+  const lb=document.getElementById('leaderboard');
+  const users=load('users',{});
+  const scores=Object.values(users).map(u=>{
+    const p=load('progress_'+u.email,{});
+    let done=0;
+    Object.keys(ROADMAPS).forEach(rk=>{
+      if(p[rk])Object.values(p[rk]).forEach(mod=>{done+=Object.values(mod).filter(Boolean).length;});
+    });
+    return{name:u.name,done};
+  }).sort((a,b)=>b.done-a.done).slice(0,8);
+  lb.innerHTML=scores.map((s,i)=>`<div class="lb-item">
+    <div class="lb-rank">${i===0?'🥇':i===1?'🥈':i===2?'🥉':i+1}</div>
+    <div class="lb-name">${s.name}</div>
+    <div class="lb-score">${s.done}</div>
+  </div>`).join('');
+}
+
+// ════════════════════════════════════════
+//  PROFILE ACTIONS
+// ════════════════════════════════════════
+function editName(){
+  const newName=prompt("Enter your new name:",currentUser.name);
+  if(!newName||!newName.trim())return;
+  currentUser.name=newName.trim();
+  const users=load('users',{});
+  users[currentUser.email]=currentUser;
+  save('users',users);
+  renderAll();
+}
+
+function resetAll(){
+  if(!confirm("Reset ALL progress? This cannot be undone."))return;
+  progress={};studyTime=0;studyLog={};streakData={count:0,lastDate:null};
+  ensureProgress();
+  save('progress_'+currentUser.email,progress);
+  save('studytime_'+currentUser.email,0);
+  save('studylog_'+currentUser.email,{});
+  save('streak_'+currentUser.email,streakData);
+  save('lastTopic_'+currentUser.email,null);
+  Object.keys(ROADMAPS).forEach(k=>buildRoadmapPanel(k));
+  renderAll();
+  buildHeatmap();
+  alert("Progress reset.");
+}
+
+// ════════════════════════════════════════
+//  INIT
+// ════════════════════════════════════════
+if(checkSession()){bootApp();}
+
+// Close modal on overlay click
+document.getElementById('studyModal').addEventListener('click',function(e){
+  if(e.target===this)closeStudy();
+});
+
+// Keyboard
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeStudy();});
+</script>
+</body>
+</html>
